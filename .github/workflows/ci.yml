@@ -18,6 +18,7 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Help output
-        run: python tools/inspect_backup.py --help
+        run: |
+          python tools/inspect_backup.py --help
           python tools/inspect_option_file.py --help
           python tools/inspect_edit_data.py --help
