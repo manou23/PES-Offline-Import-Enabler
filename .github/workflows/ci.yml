@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Syntax check
-        run: python -m py_compile tools/inspect_backup.py tools/inspect_option_file.py tools/inspect_edit_data.py
+        run: python -m py_compile tools/inspect_backup.py tools/inspect_option_file.py tools/inspect_edit_data.py tools/inspect_pes_save_parts.py
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Help output
@@ -22,3 +22,4 @@ jobs:
           python tools/inspect_backup.py --help
           python tools/inspect_option_file.py --help
           python tools/inspect_edit_data.py --help
+          python tools/inspect_pes_save_parts.py --help
