@@ -26,9 +26,10 @@ python tools/inspect_backup.py /path/to/apollo-backup.zip --json report.json
 python tools/inspect_option_file.py /path/to/WEPES --json option-report.json
 python tools/inspect_option_file.py /path/to/option-file.zip --json option-report.json
 python tools/inspect_edit_data.py /path/to/decrypted/data.dat --json edit-report.json
+python tools/inspect_pes_save_parts.py /path/to/decrypted-save-parts --json save-report.json
 ```
 
-The tools are read-only. They do not extract, rewrite, resign, decrypt, or install saves. The EDIT header inspector requires an already-decrypted PES payload (commonly named `data.dat`); it does not decrypt Apollo/PS4 save containers. Header counts are only a structural hint, not proof that the payload is complete or accepted by the game. TED validation checks the documented PES 2021 header only. CED files are classified as competition exports, but their internal format is not yet parsed.
+The tools are read-only. They do not extract, rewrite, resign, decrypt, or install saves. The EDIT header inspector requires an already-decrypted PES payload (commonly named `data.dat`). The split-save validator checks the sizes and metadata in a folder containing `encryptHeader.dat`, `header.dat`, `description.dat`, `logo.png`, and `data.dat`. Neither tool decrypts Apollo/PS4 save containers or rebuilds a save. Header counts are only a structural hint, not proof that the payload is complete or accepted by the game. TED validation checks the documented PES 2021 header only. CED files are classified as competition exports, but their internal format is not yet parsed.
 
 ## Safety
 - Keep the original Apollo ZIP unchanged.
@@ -39,7 +40,7 @@ The tools are read-only. They do not extract, rewrite, resign, decrypt, or insta
 ## Roadmap
 1. Read-only Apollo ZIP and WEPES inventory.
 2. Read-only TED and decrypted EDIT header inspection.
-3. Document the save-container encryption and integrity format.
+3. Validate the component lengths and metadata of split/decrypted save exports.
 4. Add record-level EDIT parsing only against independently verified fixtures.
 5. Build a CUSA18740 / 1.08 compatibility matrix using disposable saves.
 
