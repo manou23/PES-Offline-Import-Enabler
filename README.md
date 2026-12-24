@@ -40,5 +40,5 @@ The tools are read-only. They do not extract, rewrite, resign, decrypt, or insta
 4. Offline workflow documentation, only where verified.
 5. Optional packaging of the **inspection utility** (not game content or authentication bypasses).
 
-## Research notes\nSee [PES 2021 TED/CED and Apollo format research](docs/option-file-format-research.md) for the evidence, confidence levels, and why Apollo save import is not the same as in-game Option File import.\n\n## Contributions
+## Research notes\nSee [PES 2021 TED/CED and Apollo format research](docs/option-file-format-research.md) and [EDIT00000000 save-layer analysis](docs/edit-save-analysis.md) for evidence, confidence levels, and the distinction between a PS4 save container and PES's internal edit payload.\n\n## Contributions
 Please include reproducible test cases and distinguish confirmed behavior from hypotheses. Do not submit proprietary game files, copyrighted Option Files, account tokens, or PSN credentials.
