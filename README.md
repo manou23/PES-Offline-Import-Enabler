@@ -22,10 +22,10 @@ It also does not claim that `.ted` or `.ced` files can simply be renamed or wrap
 Requires Python 3.10+.
 
 ```bash
-python tools/inspect_backup.py /path/to/apollo-backup.zip --json report.json
+python tools/inspect_backup.py /path/to/apollo-backup.zip --json report.json\npython tools/inspect_option_file.py /path/to/WEPES --json option-report.json\npython tools/inspect_option_file.py /path/to/option-file.zip --json option-report.json
 ```
 
-The tool is read-only. It does not extract, rewrite, resign, or install saves.
+The tools are read-only. They do not extract, rewrite, resign, decrypt, or install saves. TED validation checks the documented PES 2021 header only; it does not prove that the game will accept the file. CED files are classified as competition exports, but their internal format is not yet parsed.
 
 ## Safety
 - Keep the original Apollo ZIP unchanged.
