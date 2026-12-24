@@ -37,11 +37,11 @@ The tools are read-only. They do not extract, rewrite, resign, decrypt, or insta
 - Test any future save workflow on a disposable copy first.
 
 ## Roadmap
-1. Read-only Apollo ZIP inventory and integrity report.
-2. Format research and fixtures using legally distributable sample files.
-3. CUSA18740 / 1.08 compatibility matrix.
-4. Offline workflow documentation, only where verified.
-5. Optional packaging of the **inspection utility** (not game content or authentication bypasses).
+1. Read-only Apollo ZIP and WEPES inventory.
+2. Read-only TED and decrypted EDIT header inspection.
+3. Document the save-container encryption and integrity format.
+4. Add record-level EDIT parsing only against independently verified fixtures.
+5. Build a CUSA18740 / 1.08 compatibility matrix using disposable saves.
 
 ## Research notes
 See [PES 2021 TED/CED and Apollo format research](docs/option-file-format-research.md), [EDIT00000000 save-layer analysis](docs/edit-save-analysis.md), and [EDIT format research](docs/edit-format-research.md) for evidence and confidence levels.
