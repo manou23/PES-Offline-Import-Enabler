@@ -45,7 +45,7 @@ The tools are read-only. They do not extract, rewrite, resign, decrypt, or insta
 5. Build a CUSA18740 / 1.08 compatibility matrix using disposable saves.
 
 ## Research notes
-See [PES 2021 TED/CED and Apollo format research](docs/option-file-format-research.md), [EDIT00000000 save-layer analysis](docs/edit-save-analysis.md), and [EDIT format research](docs/edit-format-research.md) for evidence and confidence levels.
+See [PES 2021 TED/CED and Apollo format research](docs/option-file-format-research.md), [EDIT00000000 save-layer analysis](docs/edit-save-analysis.md), and [EDIT format research](docs/edit-format-research.md), and [save container layout](docs/save-container-layout.md) for evidence and confidence levels.
 
 ## Contributions
 Please include reproducible test cases and distinguish confirmed behavior from hypotheses. Do not submit proprietary game files, copyrighted Option Files, account tokens, or PSN credentials.
