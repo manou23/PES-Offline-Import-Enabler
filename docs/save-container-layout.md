@@ -17,7 +17,11 @@ The total container length is described as:
 
 `320 + 208 + description_size + logo_size + data_size + serial_length * 2`
 
-Reference: https://github.com/felipemikeias/pes21-ml-editor/blob/main/docs/SAVE_FORMAT.md
+A separate PES 2021 reverse-engineering repository reports that the encryption header contains a SHA-512 digest of the data block and that the game checks it at load time. This conflicts with the older pesXdecrypter description, which says the header hash appears not to be checked by the game. Treat the hash behavior as unresolved and version-dependent until verified against a CUSA18740 / update 1.08 save. Never edit the data block on the assumption that the hash can be ignored.
+
+References:
+- https://github.com/felipemikeias/pes21-ml-editor/blob/main/docs/SAVE_FORMAT.md
+- https://github.com/leo-grayrat/pes-file-reader
 
 ## Project implementation
 
@@ -27,7 +31,7 @@ Reference: https://github.com/felipemikeias/pes21-ml-editor/blob/main/docs/SAVE_
 - optional serial length if `serial.dat` is present;
 - file type and game-version labels.
 
-It does not decrypt the 320-byte encryption header, derive keys, verify the cryptographic hash, encrypt any component, or rebuild a PS4 save. A passing report is a structural consistency check only.
+It does not decrypt the 320-byte encryption header, derive keys, verify the cryptographic hash, encrypt any component, or rebuild a PS4 save. The public-domain pesXdecrypter project documents a decryption/encryption workflow for PES 2016–2020; its public-domain notice explicitly excludes the bundled MT19937 source file. Any future implementation must independently respect that separate license and prove compatibility with PES 2021 1.08. A passing report is a structural consistency check only.
 
 ## Important distinction for Apollo
 
