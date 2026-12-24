@@ -16,7 +16,7 @@ This project does **not** impersonate PSN, forge PSN authentication, provide fak
 It also does not claim that `.ted` or `.ced` files can simply be renamed or wrapped in a PKG. These formats must be understood and validated first. A PKG is an installer container, not a magic conversion format.
 
 ## Current status
-**Phase 2 — read-only format inspection.** The tools inventory Apollo ZIPs and WEPES folders, inspect documented TED header fields, and inspect the documented count table in a decrypted PES EDIT payload. They do not decrypt PS4 save containers or write game data.
+**Phase 3 — read-only save-container validation.** The tools inventory Apollo ZIPs and WEPES folders, inspect TED and decrypted EDIT headers, and validate component lengths and metadata in split PES save exports. They do not yet decrypt or re-encrypt PS4/PES save containers, modify EDIT data, or write game data.
 
 ## Quick start
 Requires Python 3.10+.
@@ -40,9 +40,9 @@ The tools are read-only. They do not extract, rewrite, resign, decrypt, or insta
 ## Roadmap
 1. Read-only Apollo ZIP and WEPES inventory.
 2. Read-only TED and decrypted EDIT header inspection.
-3. Validate the component lengths and metadata of split/decrypted save exports.
-4. Add record-level EDIT parsing only against independently verified fixtures.
-5. Build a CUSA18740 / 1.08 compatibility matrix using disposable saves.
+3. Validate split-save component lengths and metadata, including serial length and reconstructed container size.
+4. Implement container decryption/encryption only after licensing review and verified round-trip fixtures.
+5. Add record-level EDIT parsing and build a CUSA18740 / 1.08 compatibility matrix using disposable saves.
 
 ## Research notes
 See [PES 2021 TED/CED and Apollo format research](docs/option-file-format-research.md), [EDIT00000000 save-layer analysis](docs/edit-save-analysis.md), and [EDIT format research](docs/edit-format-research.md), and [save container layout](docs/save-container-layout.md) for evidence and confidence levels.
