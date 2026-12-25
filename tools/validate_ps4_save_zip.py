@@ -15,7 +15,10 @@ import zipfile
 from pathlib import PurePosixPath
 from typing import Any
 
-try:\n    from tools.compare_save_archives import _parse_sfo\nexcept ModuleNotFoundError:  # direct script execution from the tools directory\n    from compare_save_archives import _parse_sfo
+try:
+    from tools.compare_save_archives import _parse_sfo
+except ModuleNotFoundError:  # direct script execution from the tools directory
+    from compare_save_archives import _parse_sfo
 
 MAX_ENTRIES = 128
 MAX_MEMBER_SIZE = 512 * 1024 * 1024
