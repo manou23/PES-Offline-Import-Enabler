@@ -19,6 +19,10 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Native prototype host syntax check
         run: cc -std=c11 -Wall -Wextra -Werror -fsyntax-only native/src/main.c
+      - name: Native USB scanner host test
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror native/tests/test_usb_scan.c -o /tmp/test_usb_scan
+          /tmp/test_usb_scan
       - name: Help output
         run: |
           python tools/inspect_backup.py --help
