@@ -9,8 +9,8 @@ ASSETS := $(wildcard assets/**/*)
 LIBMODULES := $(wildcard sce_module/*)
 
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
-PROJDIR := $(shell basename $(CURDIR))
-INTDIR := $(PROJDIR)/x64/Debug
+PROJDIR := main
+INTDIR := x64/Debug
 CFILES := $(wildcard $(PROJDIR)/*.c)
 OBJS := $(patsubst $(PROJDIR)/%.c,$(INTDIR)/%.o,$(CFILES))
 
@@ -38,6 +38,10 @@ $(CONTENT_ID).pkg: pkg.gp4 $(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES) $(ASSETS)
 	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
+sce_sys/icon0.png: tools/make_icon.py
+	mkdir -p sce_sys
+	python3 tools/make_icon.py $@
+
 sce_sys/param.sfo: Makefile $(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core
 	mkdir -p sce_sys
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_new $@
@@ -50,8 +54,8 @@ sce_sys/param.sfo: Makefile $(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
 eboot.bin: $(INTDIR) $(OBJS)
-	$(LD) $(INTDIR)/*.o -o $(INTDIR)/$(PROJDIR).elf $(LDFLAGS)
-	$(TOOLCHAIN)/bin/$(CDIR)/create-fself -in=$(INTDIR)/$(PROJDIR).elf -out=$(INTDIR)/$(PROJDIR).oelf --eboot "eboot.bin" --paid 0x3800000000000011
+	$(LD) $(INTDIR)/*.o -o $(INTDIR)/pesmodmanager.elf $(LDFLAGS)
+	$(TOOLCHAIN)/bin/$(CDIR)/create-fself -in=$(INTDIR)/pesmodmanager.elf -out=$(INTDIR)/pesmodmanager.oelf --eboot "eboot.bin" --paid 0x3800000000000011
 
 $(INTDIR):
 	mkdir -p $(INTDIR)
