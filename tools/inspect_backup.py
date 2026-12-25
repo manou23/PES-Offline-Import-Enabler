@@ -133,6 +133,7 @@ def main() -> int:
 
     report = inspect(args.archive)
     print(f"Archive valid: {report['valid_zip']}")
+    print(f"Inspection complete: {report['inspection_complete']}")
     print(f"Files/directories: {len(report['entries'])}")
     print("Relevant files:")
     if report["interesting_files"]:
