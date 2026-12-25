@@ -18,6 +18,9 @@ It also does not claim that `.ted` or `.ced` files can simply be renamed or wrap
 ## Current status
 **Phase 3 — read-only save-container validation.** The tools inventory Apollo ZIPs and WEPES folders, inspect TED and decrypted EDIT headers, and validate component lengths and metadata in split PES save exports. They do not yet decrypt or re-encrypt PS4/PES save containers, modify EDIT data, or write game data.
 
+## Native PS4 prototype
+A first read-only OpenOrbis homebrew scaffold is available in `native/`. It probes candidate USB mount points and writes a diagnostic inventory under the app data area. The mount paths are provisional, and this scaffold is not yet a tested PS4 UI or installable PKG. See [native build and device-validation notes](native/README.md).
+
 ## Quick start
 Requires Python 3.10+.
 
