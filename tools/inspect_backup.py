@@ -78,14 +78,17 @@ def inspect(path: str) -> dict[str, Any]:
 
                 if not member.is_dir():
                     if unsafe:
+                        result["inspection_complete"] = False
                         result["warnings"].append(
                             f"Unsafe archive path (not read): {member.filename}"
                         )
                     elif member.file_size > MAX_ENTRY_SIZE:
+                        result["inspection_complete"] = False
                         result["warnings"].append(
                             f"Entry exceeds per-file safety limit (not read): {member.filename}"
                         )
                     elif member.file_size and member.compress_size == 0:
+                        result["inspection_complete"] = False
                         result["warnings"].append(
                             f"Suspicious zero compressed size (not read): {member.filename}"
                         )
@@ -93,6 +96,7 @@ def inspect(path: str) -> dict[str, Any]:
                         member.compress_size
                         and member.file_size / member.compress_size > MAX_COMPRESSION_RATIO
                     ):
+                        result["inspection_complete"] = False
                         result["warnings"].append(
                             f"Compression ratio exceeds safety limit (not read): {member.filename}"
                         )
@@ -100,6 +104,7 @@ def inspect(path: str) -> dict[str, Any]:
                         try:
                             item["sha256"] = sha256_stream(archive, member)
                         except (OSError, RuntimeError, zipfile.BadZipFile) as exc:
+                            result["inspection_complete"] = False
                             result["warnings"].append(
                                 f"Could not read {member.filename}: {exc}"
                             )
@@ -110,9 +115,11 @@ def inspect(path: str) -> dict[str, Any]:
 
             # CRC-test only entries that passed the same safety checks above.
             # Reading each accepted entry also validates its CRC.
-            result["valid_zip"] = not any(
+            read_errors = any(
                 warning.startswith("Could not read") for warning in result["warnings"]
             )
+            result["valid_zip"] = not read_errors
+            result["inspection_complete"] = not result["warnings"] and result["valid_zip"]
     except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
         result["warnings"].append(f"Could not inspect archive: {exc}")
     return result
@@ -140,7 +147,7 @@ def main() -> int:
         with open(args.json_path, "w", encoding="utf-8") as output:
             json.dump(report, output, indent=2, ensure_ascii=False)
             output.write("\\n")
-    return 0 if report["valid_zip"] else 2
+    return 0 if report["valid_zip"] and report["inspection_complete"] else 2
 
 
 if __name__ == "__main__":
