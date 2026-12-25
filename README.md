@@ -17,14 +17,14 @@ This project does **not** impersonate PSN, forge PSN authentication, provide fak
 It also does not claim that `.ted` or `.ced` files can simply be renamed or wrapped in a PKG. These formats must be understood and validated first. A PKG is an installer container, not a magic conversion format.
 
 ## Current status
-**Phase 3 — read-only save-container validation.** The tools inventory Apollo ZIPs and WEPES folders, inspect TED and decrypted EDIT headers, validate component lengths and metadata in split PES save exports, and compare two save ZIPs. They do not yet decrypt or re-encrypt PS4/PES save containers, modify EDIT data, or write game data.
+**Phase 3 — read-only save-container validation.** The tools inventory Apollo ZIPs and WEPES folders, inspect TED and decrypted EDIT headers, validate component lengths and metadata in split PES save exports, compare two save ZIPs, and validate the expected PS4 save ZIP structure and PARAM.SFO title ID. They do not yet decrypt or re-encrypt PS4/PES save containers, modify EDIT data, or write game data.
 
 ## Quick start
 Requires Python 3.10+.
 
 ```bash
 python tools/inspect_backup.py /path/to/apollo-backup.zip --json report.json
-python tools/compare_save_archives.py /path/to/monster.zip /path/to/eleven.zip --json comparison.json
+python tools/compare_save_archives.py /path/to/monster.zip /path/to/eleven.zip --json comparison.json\npython tools/validate_ps4_save_zip.py /path/to/apollo-edit-save.zip --title-id CUSA18740 --json save-structure.json
 python tools/inspect_option_file.py /path/to/WEPES --json option-report.json
 python tools/inspect_option_file.py /path/to/option-file.zip --json option-report.json
 python tools/inspect_edit_data.py /path/to/decrypted/data.dat --json edit-report.json
@@ -43,7 +43,7 @@ All tools are read-only. They do not extract, rewrite, resign, decrypt, or insta
 1. Read-only Apollo ZIP and WEPES inventory.
 2. Read-only TED and decrypted EDIT header inspection.
 3. Validate split-save component lengths and metadata, including serial length and reconstructed container size.
-4. Compare known save exports and establish reproducible CUSA18740 / 1.08 fixtures.
+4. Validate PS4 save ZIP structure and compare known exports; establish reproducible CUSA18740 / 1.08 fixtures.
 5. Implement container decryption/encryption only after licensing review and verified round-trip fixtures.
 6. Add record-level EDIT parsing and a compatibility matrix using disposable saves.
 
