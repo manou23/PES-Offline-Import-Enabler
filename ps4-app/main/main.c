@@ -245,6 +245,7 @@ static void render(SDL_Renderer *renderer) {
         draw_text(renderer, 142, 202, preview_name, 2, 190, 200, 220);
         for (row = 0; row < 4; row++) {
             int used = 0;
+            line[0] = '\0';
             for (col = 0; col < 16; col++) {
                 int idx = row * 16 + col;
                 int n;
