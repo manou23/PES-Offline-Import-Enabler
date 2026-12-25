@@ -9,6 +9,8 @@ This is the first native application shell, not an installer or a save editor ye
 - DualShock 4 navigation through SDL game-controller events.
 - Read-only USB root discovery for `/mnt/usb0` and `/mnt/usb1`.
 - A simple bitmap-rendered English interface with USB 0 / USB 1 switching.
+- Nested folder navigation, file sizes, refresh, parent-folder navigation, and USB0/USB1 switching.
+- Symlink entries are excluded from the browser; file operations remain read-only.
 - A deliberately read-only file listing foundation. No writes to game data or save containers.
 - A generated 512×512 package icon; Arabic font support is a planned UI milestone.
 
