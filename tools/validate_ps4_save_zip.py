@@ -15,7 +15,7 @@ import zipfile
 from pathlib import PurePosixPath
 from typing import Any
 
-from compare_save_archives import _parse_sfo
+try:\n    from tools.compare_save_archives import _parse_sfo\nexcept ModuleNotFoundError:  # direct script execution from the tools directory\n    from compare_save_archives import _parse_sfo
 
 MAX_ENTRIES = 128
 MAX_MEMBER_SIZE = 512 * 1024 * 1024
@@ -24,7 +24,7 @@ REQUIRED_SUFFIXES = {"sce_sys/param.sfo", "sce_sys/keystone", "data.bin"}
 
 
 def _safe_name(info: zipfile.ZipInfo) -> bool:
-    name = info.filename.replace("\\\\", "/")
+    name = info.filename.replace("\\", "/")
     parts = PurePosixPath(name).parts
     mode = (info.external_attr >> 16) & 0xFFFF
     return not (
