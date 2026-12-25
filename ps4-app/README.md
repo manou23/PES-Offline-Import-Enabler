@@ -8,7 +8,9 @@ This is the first native application shell, not an installer or a save editor ye
 - SDL2-based PS4 application entry point.
 - DualShock 4 navigation through SDL game-controller events.
 - Read-only USB root discovery for `/mnt/usb0` and `/mnt/usb1`.
+- A simple bitmap-rendered English interface with USB 0 / USB 1 switching.
 - A deliberately read-only file listing foundation. No writes to game data or save containers.
+- A generated 512×512 package icon; Arabic font support is a planned UI milestone.
 
 ## Build prerequisites
 Install the OpenOrbis PS4 Toolchain and its SDL2 sample dependencies. Set `OO_PS4_TOOLCHAIN` to the toolchain root, then run:
