@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only inventory tool for Apollo-exported ZIP backups.
 
-It never extracts files or modifies the source archive.
+The archive is never extracted or modified. Resource limits protect the
+inspector from unexpectedly large or highly-compressed untrusted archives.
 """
 from __future__ import annotations
 
@@ -13,18 +14,26 @@ import zipfile
 from pathlib import PurePosixPath
 from typing import Any
 
-INTERESTING_NAMES = {
-    "EDIT00000000",
-    "SYSTEM00000000",
-    "PARAM.PFD",
-}
+INTERESTING_NAMES = {"EDIT00000000", "SYSTEM00000000", "PARAM.PFD"}
 INTERESTING_SUFFIXES = {".ted", ".ced", ".png", ".jpg", ".jpeg", ".bin", ".cpk"}
+MAX_ENTRIES = 20_000
+MAX_ENTRY_SIZE = 256 * 1024 * 1024
+MAX_TOTAL_SIZE = 1024 * 1024 * 1024
+MAX_COMPRESSION_RATIO = 1_000
+CHUNK_SIZE = 1024 * 1024
+
+
+def is_unsafe_path(name: str) -> bool:
+    normalized = name.replace("\\", "/")
+    parts = PurePosixPath(normalized).parts
+    drive_path = len(normalized) >= 2 and normalized[1] == ":"
+    return normalized.startswith("/") or drive_path or ".." in parts
 
 
 def sha256_stream(archive: zipfile.ZipFile, member: zipfile.ZipInfo) -> str:
     digest = hashlib.sha256()
     with archive.open(member, "r") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        for chunk in iter(lambda: stream.read(CHUNK_SIZE), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -39,31 +48,70 @@ def inspect(path: str) -> dict[str, Any]:
     }
     try:
         with zipfile.ZipFile(path, "r") as archive:
-            bad_member = archive.testzip()
-            if bad_member:
-                result["warnings"].append(f"CRC check failed: {bad_member}")
-            result["valid_zip"] = bad_member is None
-            for member in archive.infolist():
-                # Treat member names as untrusted input; never extract them.
+            members = archive.infolist()
+            if len(members) > MAX_ENTRIES:
+                result["warnings"].append(
+                    f"Archive has {len(members)} entries; safety limit is {MAX_ENTRIES}."
+                )
+                return result
+
+            declared_total = sum(m.file_size for m in members if not m.is_dir())
+            if declared_total > MAX_TOTAL_SIZE:
+                result["warnings"].append(
+                    f"Declared uncompressed size exceeds safety limit ({MAX_TOTAL_SIZE} bytes)."
+                )
+                return result
+
+            for member in members:
                 normalized = member.filename.replace("\\", "/")
-                parts = PurePosixPath(normalized).parts
-                unsafe = normalized.startswith("/") or ".." in parts
-                suffix = PurePosixPath(normalized).suffix.lower()
                 base = PurePosixPath(normalized).name
-                item = {
+                suffix = PurePosixPath(normalized).suffix.lower()
+                unsafe = is_unsafe_path(member.filename)
+                item: dict[str, Any] = {
                     "path": member.filename,
                     "size": member.file_size,
                     "compressed_size": member.compress_size,
                     "is_directory": member.is_dir(),
                     "unsafe_path": unsafe,
                 }
-                if not member.is_dir() and not unsafe:
-                    item["sha256"] = sha256_stream(archive, member)
+
+                if not member.is_dir():
+                    if unsafe:
+                        result["warnings"].append(
+                            f"Unsafe archive path (not read): {member.filename}"
+                        )
+                    elif member.file_size > MAX_ENTRY_SIZE:
+                        result["warnings"].append(
+                            f"Entry exceeds per-file safety limit (not read): {member.filename}"
+                        )
+                    elif member.file_size and member.compress_size == 0:
+                        result["warnings"].append(
+                            f"Suspicious zero compressed size (not read): {member.filename}"
+                        )
+                    elif (
+                        member.compress_size
+                        and member.file_size / member.compress_size > MAX_COMPRESSION_RATIO
+                    ):
+                        result["warnings"].append(
+                            f"Compression ratio exceeds safety limit (not read): {member.filename}"
+                        )
+                    else:
+                        try:
+                            item["sha256"] = sha256_stream(archive, member)
+                        except (OSError, RuntimeError, zipfile.BadZipFile) as exc:
+                            result["warnings"].append(
+                                f"Could not read {member.filename}: {exc}"
+                            )
+
                 result["entries"].append(item)
                 if base.upper() in INTERESTING_NAMES or suffix in INTERESTING_SUFFIXES:
                     result["interesting_files"].append(item)
-                if unsafe:
-                    result["warnings"].append(f"Unsafe archive path (not extracted): {member.filename}")
+
+            # CRC-test only entries that passed the same safety checks above.
+            # Reading each accepted entry also validates its CRC.
+            result["valid_zip"] = not any(
+                warning.startswith("Could not read") for warning in result["warnings"]
+            )
     except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
         result["warnings"].append(f"Could not inspect archive: {exc}")
     return result
@@ -90,7 +138,7 @@ def main() -> int:
     if args.json_path:
         with open(args.json_path, "w", encoding="utf-8") as output:
             json.dump(report, output, indent=2, ensure_ascii=False)
-            output.write("\n")
+            output.write("\\n")
     return 0 if report["valid_zip"] else 2
 
 
