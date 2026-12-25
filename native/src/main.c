@@ -1,3 +1,5 @@
+#define _DEFAULT_SOURCE
+
 /*
  * Read-only PS4 USB inventory prototype.
  * No game save paths are accessed and no USB files are modified.
