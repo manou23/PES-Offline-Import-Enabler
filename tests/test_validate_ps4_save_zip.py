@@ -11,11 +11,11 @@ from tools.validate_ps4_save_zip import validate_save_zip
 
 def make_sfo(title_id: str = "CUSA18740", save_dir: str = "EDIT00000000") -> bytes:
     pairs = [
-        ("TITLE_ID", title_id.encode() + b"\\0"),
-        ("SAVEDATA_DIRECTORY", save_dir.encode() + b"\\0"),
-        ("MAINTITLE", b"Edit Data\\0"),
+        ("TITLE_ID", title_id.encode() + b"\0"),
+        ("SAVEDATA_DIRECTORY", save_dir.encode() + b"\0"),
+        ("MAINTITLE", b"Edit Data\0"),
     ]
-    key_blob = b"".join(key.encode() + b"\\0" for key, _ in pairs)
+    key_blob = b"".join(key.encode() + b"\0" for key, _ in pairs)
     value_blob = b"".join(value for _, value in pairs)
     entries = []
     key_offset = value_offset = 0
@@ -25,7 +25,7 @@ def make_sfo(title_id: str = "CUSA18740", save_dir: str = "EDIT00000000") -> byt
         key_offset += key_len
         value_offset += len(value)
     index_end = 20 + 16 * len(pairs)
-    header = struct.pack("<4sIIII", b"\\x00PSF", 0x00000101, index_end,
+    header = struct.pack("<4sIIII", b"\x00PSF", 0x00000101, index_end,
                          index_end + len(key_blob), len(pairs))
     return header + b"".join(entries) + key_blob + value_blob
 
