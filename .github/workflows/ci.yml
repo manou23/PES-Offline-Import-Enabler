@@ -17,6 +17,8 @@ jobs:
         run: python -m py_compile tools/inspect_backup.py tools/inspect_option_file.py tools/inspect_edit_data.py tools/inspect_pes_save_parts.py
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Native prototype host syntax check
+        run: cc -std=c11 -Wall -Wextra -Werror -fsyntax-only native/src/main.c
       - name: Help output
         run: |
           python tools/inspect_backup.py --help
