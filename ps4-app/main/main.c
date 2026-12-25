@@ -29,6 +29,10 @@ static int depth = 0;
 static char current_path[MAX_PATH_LOCAL];
 static const char *usb_roots[] = { "/mnt/usb0", "/mnt/usb1" };
 static char status_line[96] = "READY - READ ONLY";
+static int preview_open = 0;
+static int preview_count = 0;
+static uint8_t preview_data[64];
+static char preview_name[MAX_NAME];
 
 static void set_status(const char *message) {
     snprintf(status_line, sizeof(status_line), "%s", message);
@@ -94,9 +98,30 @@ static void go_parent(void) {
 
 static void enter_selected(void) {
     char next[MAX_PATH_LOCAL];
+    FILE *file;
+    size_t got;
     if (selected < 0 || selected >= entry_count) return;
     if (!entries[selected].is_dir) {
-        set_status("FILE SELECTED - PREVIEW NOT IMPLEMENTED");
+        if (!join_path(next, sizeof(next), current_path, entries[selected].name)) {
+            set_status("PATH TOO LONG");
+            return;
+        }
+        file = fopen(next, "rb");
+        if (!file) {
+            snprintf(status_line, sizeof(status_line), "READ FAILED: %s", strerror(errno));
+            return;
+        }
+        got = fread(preview_data, 1, sizeof(preview_data), file);
+        if (ferror(file)) {
+            fclose(file);
+            set_status("FILE READ FAILED");
+            return;
+        }
+        fclose(file);
+        preview_count = (int)got;
+        snprintf(preview_name, sizeof(preview_name), "%s", entries[selected].name);
+        preview_open = 1;
+        set_status("READ ONLY PREVIEW - FIRST 64 BYTES");
         return;
     }
     if (depth >= MAX_DEPTH) {
@@ -211,6 +236,28 @@ static void render(SDL_Renderer *renderer) {
     draw_text(renderer, 36, 507, "UP DOWN MOVE  CROSS OPEN  CIRCLE BACK  LEFT RIGHT USB",
               2, 165, 168, 185);
     draw_text(renderer, 690, 482, status_line, 1, 170, 190, 170);
+    if (preview_open) {
+        int row, col;
+        char line[64];
+        draw_panel(renderer, 120, 142, 720, 280, 17, 19, 30);
+        draw_panel(renderer, 120, 142, 720, 42, 65, 39, 94);
+        draw_text(renderer, 142, 157, "READ ONLY FILE PREVIEW", 3, 245, 240, 255);
+        draw_text(renderer, 142, 202, preview_name, 2, 190, 200, 220);
+        for (row = 0; row < 4; row++) {
+            int used = 0;
+            for (col = 0; col < 16; col++) {
+                int idx = row * 16 + col;
+                int n;
+                if (idx >= preview_count) break;
+                n = snprintf(line + used, sizeof(line) - (size_t)used,
+                             "%s%02X", col ? " " : "", preview_data[idx]);
+                if (n < 0 || (size_t)n >= sizeof(line) - (size_t)used) break;
+                used += n;
+            }
+            draw_text(renderer, 142, 236 + row * 30, line, 2, 150, 205, 255);
+        }
+        draw_text(renderer, 142, 370, "B BACK  A CLOSE", 2, 190, 170, 220);
+    }
     SDL_RenderPresent(renderer);
 }
 
@@ -253,10 +300,12 @@ int main(int argc, char **argv) {
                         select_usb(1);
                         break;
                     case SDL_CONTROLLER_BUTTON_A:
-                        enter_selected();
+                        if (preview_open) preview_open = 0;
+                        else enter_selected();
                         break;
                     case SDL_CONTROLLER_BUTTON_B:
-                        if (depth > 0) go_parent();
+                        if (preview_open) preview_open = 0;
+                        else if (depth > 0) go_parent();
                         else running = 0;
                         break;
                     case SDL_CONTROLLER_BUTTON_Y:
