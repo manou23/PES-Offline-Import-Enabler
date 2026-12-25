@@ -42,6 +42,7 @@ def inspect(path: str) -> dict[str, Any]:
     result: dict[str, Any] = {
         "archive": path,
         "valid_zip": False,
+        "inspection_complete": False,
         "entries": [],
         "interesting_files": [],
         "warnings": [],
